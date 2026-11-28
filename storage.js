@@ -1,23 +1,21 @@
 
-// ======================================================
-// HAVEN - INDEXEDDB STORAGE
-// Stores journal entries, moods, tiles and reflections.
-// Migrates existing localStorage data on first launch.
-// ======================================================
+/* ======================================================
+   HAVEN — INDEXEDDB STORAGE
+   Copyright © 2026 Ruquiya Arsheen
+   ====================================================== */
 
 const HavenStorage = (() => {
   const DB_NAME = "HavenDatabase";
   const DB_VERSION = 1;
   const STORE_NAME = "appData";
 
-  let db;
-
   const legacyKeys = ["entries", "moods", "tiles", "reflection"];
+  let db;
 
   function openDatabase() {
     return new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) {
-        reject(new Error("IndexedDB is not supported by this browser."));
+        reject(new Error("IndexedDB is not supported."));
         return;
       }
 
@@ -33,7 +31,12 @@ const HavenStorage = (() => {
         }
       };
 
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        db = request.result;
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+
       request.onerror = () => reject(request.error);
     });
   }
@@ -41,11 +44,12 @@ const HavenStorage = (() => {
   function get(key) {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readonly");
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.get(key);
+      const request = transaction.objectStore(STORE_NAME).get(key);
 
       request.onsuccess = () => {
-        resolve(request.result ? request.result.value : undefined);
+        resolve(
+          request.result ? request.result.value : undefined
+        );
       };
 
       request.onerror = () => reject(request.error);
@@ -55,9 +59,8 @@ const HavenStorage = (() => {
   function set(key, value) {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
-      const store = transaction.objectStore(STORE_NAME);
 
-      store.put({
+      transaction.objectStore(STORE_NAME).put({
         key,
         value
       });
@@ -71,9 +74,8 @@ const HavenStorage = (() => {
   function remove(key) {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
-      const store = transaction.objectStore(STORE_NAME);
 
-      store.delete(key);
+      transaction.objectStore(STORE_NAME).delete(key);
 
       transaction.oncomplete = () => resolve(true);
       transaction.onerror = () => reject(transaction.error);
@@ -82,58 +84,66 @@ const HavenStorage = (() => {
 
   async function migrateOldData() {
     for (const key of legacyKeys) {
-      const existingData = await get(key);
+      const existing = await get(key);
 
-      // Do not overwrite data already saved in IndexedDB.
-      if (existingData !== undefined) continue;
+      if (existing !== undefined) continue;
 
       const oldValue = localStorage.getItem("haven-" + key);
-
       if (oldValue === null) continue;
 
       try {
-        const parsedValue = JSON.parse(oldValue);
-        await set(key, parsedValue);
+        let parsed = JSON.parse(oldValue);
+
+        if (key === "entries" && Array.isArray(parsed)) {
+          parsed = parsed.map((entry, index) => ({
+            ...entry,
+            id: entry.id ?? Date.now() + index
+          }));
+        }
+
+        if (key === "tiles" && Array.isArray(parsed)) {
+          parsed = parsed.map((tile, index) => ({
+            ...tile,
+            id: tile.id ?? Date.now() + index
+          }));
+        }
+
+        await set(key, parsed);
       } catch (error) {
-        console.warn("Could not migrate old Haven data:", key, error);
+        console.warn("Haven data migration failed:", key, error);
       }
     }
   }
 
   async function init() {
-    db = await openDatabase();
+    await openDatabase();
     await migrateOldData();
 
-    // Add starter board tiles only for a new installation.
-    const existingTiles = await get("tiles");
+    const tiles = await get("tiles");
 
-    if (existingTiles === undefined) {
+    if (tiles === undefined) {
       await set("tiles", [
         {
+          id: Date.now() + 1,
           text: "I can take things one step at a time.",
           emoji: "🌱",
           tag: "a gentle reminder"
         },
         {
+          id: Date.now() + 2,
           text: "Make room for the things that make me feel like me.",
           emoji: "🌈",
           tag: "a little intention"
         },
         {
+          id: Date.now() + 3,
           text: "Rest is part of the plan.",
           emoji: "☁️",
           tag: "a soft truth"
         }
       ]);
     }
-
-    return true;
   }
 
-  return {
-    init,
-    get,
-    set,
-    remove
-  };
+  return { init, get, set, remove };
 })();
