@@ -97,26 +97,6 @@ haven/
 
 https://ruquiyaarsheen26-rgb.github.io/haven/
 
-## 💻 Getting Started
-
-To run Haven locally:
-
-1. Clone the repository.
-
-```bash
-git clone https://github.com/ruquiyaarsheen26-rgb/haven.git
-```
-
-2. Open the project folder.
-
-```bash
-cd haven
-```
-
-3. Open `index.html` in your browser or use the VS Code Live Server extension.
-
----
-
 ## 🌱 Purpose
 
 Haven was created around a simple idea: taking a few moments for yourself can make a difference.
