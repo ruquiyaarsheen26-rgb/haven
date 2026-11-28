@@ -10,8 +10,8 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const MOODS = {
   Happy: "😊",
-  Okay: "😌",
-  Anxious: "🥺",
+  Okay: "🙂",
+  Anxious: "😟",
   Sad: "😔",
   Angry: "😤"
 };
@@ -29,63 +29,50 @@ const affirmations = [
   "There is beauty in becoming who you are."
 ];
 
-const journalPrompts = [
-  "What is something you wish someone understood about you?",
-  "What made you smile recently, even for a moment?",
-  "What is something you need to let go of?",
-  "When do you feel most like yourself?",
-  "What would you tell your younger self today?",
-  "What is one thing you are proud of?",
-  "What does a peaceful day look like to you?",
-  "What is something you want to make more time for?"
+let selectedHomeMood = "";
+let selectedEntryMood = "";
+let toastTimer;
+let pinMode = "setup";
+
+const STARTER_TILES = [
+  {
+    text: "I can take things one step at a time.",
+    emoji: "🌱",
+    tag: "a gentle reminder"
+  },
+  {
+    text: "Make room for the things that make me feel like me.",
+    emoji: "🌈",
+    tag: "a little intention"
+  },
+  {
+    text: "Rest is part of the plan.",
+    emoji: "☁️",
+    tag: "a soft truth"
+  }
 ];
 
-const supportMessages = {
-  anxious:
-    "Let's slow things down for a moment. Place both feet on the ground. Breathe in gently, then breathe out slowly. You don't need to solve everything right now. Focus on just this one moment. ♡",
-
-  sad:
-    "I'm sorry things feel heavy right now. You don't have to pretend to be okay. Give yourself permission to feel what you feel. Try doing one small comforting thing for yourself. You deserve care, especially on difficult days. 🌷",
-
-  overwhelmed:
-    "Pause for a moment. You do not have to do everything at once. Choose just one small thing that needs your attention. Everything else can wait. Taking a break is allowed, too. One step at a time. 🌿",
-
-  motivation:
-    "Look how far you've already come. You don't need to make huge progress today. Show up in whatever way you can. Your small efforts matter, and you are capable of learning as you go. Keep being patient with yourself. 🌱"
-};
-
-let selectedMood = "";
-let toastTimeout;
-
-// ======================================================
-// STORAGE HELPERS — INDEXEDDB
-// ======================================================
+// ---------- Storage helpers ----------
 
 async function getData(key, fallback = []) {
   const value = await HavenStorage.get(key);
   return value === undefined ? fallback : value;
 }
 
-// ======================================================
-// GENERAL HELPERS
-// ======================================================
+// ---------- General helpers ----------
 
 function todayKey() {
-  const date = new Date();
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
-function formatDate(dateValue) {
-  const date = new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Date unavailable";
-  }
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
 
   return date.toLocaleDateString(undefined, {
     day: "numeric",
@@ -94,33 +81,31 @@ function formatDate(dateValue) {
   });
 }
 
-function randomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
-}
-
 function showToast(message) {
   const toast = $("#toast");
+  if (!toast) return;
 
   toast.textContent = message;
   toast.classList.add("show");
 
-  clearTimeout(toastTimeout);
-
-  toastTimeout = setTimeout(() => {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
     toast.classList.remove("show");
   }, 2600);
 }
 
-// ======================================================
-// NAVIGATION
-// ======================================================
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+// ---------- Navigation ----------
 
 function go(viewName) {
   $$(".view").forEach((view) => {
     view.classList.toggle("active", view.id === viewName);
   });
 
-  $$(".nav-item").forEach((button) => {
+  $$(".nav-btn").forEach((button) => {
     button.classList.toggle(
       "active",
       button.dataset.view === viewName
@@ -128,53 +113,63 @@ function go(viewName) {
   });
 
   if (viewName === "journal") renderEntries();
-  if (viewName === "board") renderBoard();
+  if (viewName === "moodboard") renderBoard();
   if (viewName === "review") renderReview();
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function setupNavigation() {
-  $$(".nav-item").forEach((button) => {
+  $$(".nav-btn").forEach((button) => {
     button.addEventListener("click", () => {
       go(button.dataset.view);
     });
   });
 
-  $$("[data-go]").forEach((button) => {
+  $$("[data-goto]").forEach((button) => {
     button.addEventListener("click", () => {
-      go(button.dataset.go);
+      go(button.dataset.goto);
     });
   });
 }
 
-// ======================================================
-// MOOD TRACKER
-// ======================================================
+// ---------- Today's mood ----------
 
 function setupMood() {
-  $$("#homeMoodOptions .mood-option").forEach((button) => {
+  $$("#moodPicker .mood-choice").forEach((button) => {
     button.addEventListener("click", () => {
-      selectedMood = button.dataset.mood;
+      selectedHomeMood = button.dataset.mood;
 
-      $$("#homeMoodOptions .mood-option").forEach((option) => {
-        option.classList.toggle(
+      $$("#moodPicker .mood-choice").forEach((item) => {
+        item.classList.toggle(
           "selected",
-          option.dataset.mood === selectedMood
+          item.dataset.mood === selectedHomeMood
         );
       });
 
-      $("#moodMessage").textContent =
-        `${MOODS[selectedMood]} ${selectedMood} — thank you for checking in.`;
+      $("#moodResult").textContent =
+        `${MOODS[selectedHomeMood]} ${selectedHomeMood} selected.`;
     });
   });
+
+  $$("#entryMoodPicker .mood-choice").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedEntryMood = button.dataset.mood;
+
+      $$("#entryMoodPicker .mood-choice").forEach((item) => {
+        item.classList.toggle(
+          "selected",
+          item.dataset.mood === selectedEntryMood
+        );
+      });
+    });
+  });
+
+  $("#saveMood").addEventListener("click", saveMood);
 }
 
 async function saveMood() {
-  if (!selectedMood) {
+  if (!selectedHomeMood) {
     showToast("Choose a mood first ♡");
     return;
   }
@@ -182,42 +177,38 @@ async function saveMood() {
   const moods = await getData("moods", []);
 
   moods.push({
-    mood: selectedMood,
-    emoji: MOODS[selectedMood],
+    mood: selectedHomeMood,
+    emoji: MOODS[selectedHomeMood],
     date: new Date().toISOString(),
     day: todayKey()
   });
 
   await HavenStorage.set("moods", moods);
 
-  $("#moodMessage").textContent =
+  $("#moodResult").textContent =
     "Your check-in has been saved. Be gentle with yourself ♡";
 
-  selectedMood = "";
+  selectedHomeMood = "";
 
-  $$("#homeMoodOptions .mood-option").forEach((button) => {
+  $$("#moodPicker .mood-choice").forEach((button) => {
     button.classList.remove("selected");
   });
 
   showToast("Mood check-in saved ♡");
 }
 
-// ======================================================
-// AFFIRMATIONS
-// ======================================================
+// ---------- Affirmations ----------
 
 function newAffirmation() {
-  $("#affirmationText").textContent = randomItem(affirmations);
+  $("#affirmation").textContent =
+    `“${randomItem(affirmations)}”`;
 }
 
-// ======================================================
-// JOURNAL
-// ======================================================
+// ---------- Journal ----------
 
 async function saveEntry() {
   const title = $("#entryTitle").value.trim();
   const text = $("#entryText").value.trim();
-  const mood = $("#entryMood").value;
 
   if (!text) {
     showToast("Write a little something first ♡");
@@ -231,8 +222,8 @@ async function saveEntry() {
     id: Date.now(),
     title: title || "A little thought",
     text,
-    mood,
-    emoji: MOODS[mood] || "📖",
+    mood: selectedEntryMood,
+    emoji: MOODS[selectedEntryMood] || "📖",
     date: new Date().toISOString()
   });
 
@@ -240,10 +231,15 @@ async function saveEntry() {
 
   $("#entryTitle").value = "";
   $("#entryText").value = "";
-  $("#entryMood").value = "";
+  selectedEntryMood = "";
+
+  $$("#entryMoodPicker .mood-choice").forEach((button) => {
+    button.classList.remove("selected");
+  });
+
+  $("#journalStatus").textContent = "Saved ♡";
 
   await renderEntries();
-
   showToast("Your journal page is saved ♡");
 }
 
@@ -251,18 +247,14 @@ async function renderEntries() {
   const entries = await getData("entries", []);
   const list = $("#entriesList");
 
+  if (!list) return;
   list.replaceChildren();
 
-  $("#entryCount").textContent =
-    `${entries.length} ${entries.length === 1 ? "page" : "pages"}`;
-
-  if (entries.length === 0) {
+  if (!entries.length) {
     const empty = document.createElement("div");
-
     empty.className = "empty-state";
     empty.textContent =
       "Your pages will appear here. Whenever you're ready, start with a thought. 🌷";
-
     list.appendChild(empty);
     return;
   }
@@ -275,7 +267,6 @@ async function renderEntries() {
     top.className = "entry-top";
 
     const titleArea = document.createElement("div");
-
     const title = document.createElement("h4");
     title.textContent = entry.title || "A little thought";
 
@@ -285,29 +276,25 @@ async function renderEntries() {
 
     titleArea.append(title, date);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
+    const remove = document.createElement("button");
+    remove.className = "delete-button";
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteEntry(entry.id));
 
-    deleteButton.addEventListener("click", () => {
-      deleteEntry(entry.id);
-    });
-
-    top.append(titleArea, deleteButton);
+    top.append(titleArea, remove);
 
     const content = document.createElement("p");
     content.className = "entry-text";
-    content.textContent = entry.text;
+    content.textContent = entry.text || "";
 
     card.append(top, content);
 
     if (entry.mood) {
       const mood = document.createElement("small");
-
       mood.className = "entry-mood";
-      mood.textContent = `${MOODS[entry.mood] || ""} ${entry.mood}`;
-
+      mood.textContent =
+        `${MOODS[entry.mood] || ""} ${entry.mood}`;
       card.appendChild(mood);
     }
 
@@ -317,28 +304,36 @@ async function renderEntries() {
 
 async function deleteEntry(id) {
   const entries = await getData("entries", []);
+  await HavenStorage.set(
+    "entries",
+    entries.filter((entry) => entry.id !== id)
+  );
 
-  const updated = entries.filter((entry) => entry.id !== id);
-
-  await HavenStorage.set("entries", updated);
   await renderEntries();
-
   showToast("Journal page deleted.");
 }
 
-function newJournalPrompt() {
-  $("#journalPrompt").textContent = randomItem(journalPrompts);
+function setupJournalPrompts() {
+  $$(".prompt").forEach((button) => {
+    if (button.tagName !== "BUTTON") return;
+
+    button.addEventListener("click", () => {
+      const text = button.textContent.trim();
+      const field = $("#entryText");
+
+      if (field) {
+        field.value = field.value
+          ? `${field.value}\n\n${text} `
+          : `${text} `;
+        field.focus();
+      }
+    });
+  });
 }
 
-// ======================================================
-// MOOD BOARD
-// ======================================================
+// ---------- Mood board ----------
 
-async function addTile(
-  text,
-  emoji = "🌷",
-  tag = "a little reminder"
-) {
+async function addTile(text, emoji = "🌷", tag = "a little reminder") {
   const cleanText = text.trim();
 
   if (!cleanText) {
@@ -356,26 +351,24 @@ async function addTile(
   });
 
   await HavenStorage.set("tiles", tiles);
+  $("#boardInput").value = "";
+
   await renderBoard();
-
-  $("#tileText").value = "";
-
   showToast("Added to your mood board ♡");
 }
 
 async function renderBoard() {
   const tiles = await getData("tiles", []);
-  const board = $("#boardGrid");
+  const board = $("#board");
 
+  if (!board) return;
   board.replaceChildren();
 
-  if (tiles.length === 0) {
+  if (!tiles.length) {
     const empty = document.createElement("div");
-
     empty.className = "empty-state";
     empty.textContent =
       "Your board is waiting for little pieces of inspiration. 🌱";
-
     board.appendChild(empty);
     return;
   }
@@ -399,13 +392,9 @@ async function renderBoard() {
     remove.type = "button";
     remove.textContent = "×";
     remove.setAttribute("aria-label", "Delete tile");
-
-    remove.addEventListener("click", () => {
-      deleteTile(tile.id);
-    });
+    remove.addEventListener("click", () => deleteTile(tile.id));
 
     card.append(emoji, text, tag, remove);
-
     board.appendChild(card);
   });
 }
@@ -413,70 +402,61 @@ async function renderBoard() {
 async function deleteTile(id) {
   const tiles = await getData("tiles", []);
 
-  const updated = tiles.filter((tile) => tile.id !== id);
+  await HavenStorage.set(
+    "tiles",
+    tiles.filter((tile) => tile.id !== id)
+  );
 
-  await HavenStorage.set("tiles", updated);
   await renderBoard();
-
   showToast("Tile removed.");
 }
 
-function setupQuickTiles() {
-  $$(".quick-add-button").forEach((button) => {
-    button.addEventListener("click", () => {
-      const parts = button.dataset.tile.split("|");
+function setupBoard() {
+  $("#addTile").addEventListener("click", () => {
+    addTile($("#boardInput").value);
+  });
 
-      addTile(parts[0], parts[1], parts[2]);
+  $("#boardInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      addTile($("#boardInput").value);
+    }
+  });
+
+  $$("[data-quick]").forEach((button) => {
+    button.addEventListener("click", () => {
+      addTile(button.dataset.quick, "💛", "a little reminder");
     });
   });
 }
 
-// ======================================================
-// WEEKLY CHECK-IN
-// ======================================================
+// ---------- Weekly check-in ----------
 
-function isWithinLastSevenDays(dateValue) {
-  const date = new Date(dateValue);
-  const now = new Date();
-
-  const start = new Date(now);
+function withinLastSevenDays(value) {
+  const date = new Date(value);
+  const start = new Date();
 
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - 6);
 
-  return (
-    !Number.isNaN(date.getTime()) &&
+  return !Number.isNaN(date.getTime()) &&
     date >= start &&
-    date <= now
-  );
-}
-
-function todayFromDate(dateValue) {
-  const date = new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+    date <= new Date();
 }
 
 async function renderReview() {
   const entries = await getData("entries", []);
   const moods = await getData("moods", []);
 
-  const weeklyEntries = entries.filter((entry) =>
-    isWithinLastSevenDays(entry.date)
+  const weeklyEntries = entries.filter((item) =>
+    withinLastSevenDays(item.date)
   );
 
-  const weeklyMoods = moods.filter((mood) =>
-    isWithinLastSevenDays(mood.date)
+  const weeklyMoods = moods.filter((item) =>
+    withinLastSevenDays(item.date)
   );
 
-  $("#weeklyEntries").textContent = weeklyEntries.length;
-  $("#weeklyMoods").textContent = weeklyMoods.length;
+  $("#weekEntries").textContent = weeklyEntries.length;
+  $("#weekCheckins").textContent = weeklyMoods.length;
 
   const counts = {};
 
@@ -484,28 +464,17 @@ async function renderReview() {
     counts[item.mood] = (counts[item.mood] || 0) + 1;
   });
 
-  let favourite = "—";
+  const topMood = Object.keys(counts).sort(
+    (a, b) => counts[b] - counts[a]
+  )[0];
 
-  Object.keys(counts).forEach((mood) => {
-    if (
-      favourite === "—" ||
-      counts[mood] > counts[favourite]
-    ) {
-      favourite = mood;
-    }
-  });
+  $("#topMood").textContent = topMood || "—";
 
-  $("#weeklyFavourite").textContent = favourite;
-
-  const chart = $("#moodChart");
-
+  const chart = $("#weekChart");
   chart.replaceChildren();
-
-  const days = [];
 
   for (let i = 6; i >= 0; i--) {
     const date = new Date();
-
     date.setHours(0, 0, 0, 0);
     date.setDate(date.getDate() - i);
 
@@ -516,25 +485,21 @@ async function renderReview() {
     ].join("-");
 
     const dayMoods = weeklyMoods.filter((item) => {
-      return (item.day || todayFromDate(item.date)) === key;
+      const d = new Date(item.date);
+      const itemKey = [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+      ].join("-");
+      return (item.day || itemKey) === key;
     });
 
-    days.push({
-      label: date.toLocaleDateString(undefined, {
-        weekday: "short"
-      }),
-      moods: dayMoods
-    });
-  }
-
-  days.forEach((day) => {
     const column = document.createElement("div");
     column.className = "chart-day";
 
     const emoji = document.createElement("span");
-
-    emoji.textContent = day.moods.length
-      ? day.moods[day.moods.length - 1].emoji || "♡"
+    emoji.textContent = dayMoods.length
+      ? (dayMoods[dayMoods.length - 1].emoji || "♡")
       : "·";
 
     const wrap = document.createElement("div");
@@ -542,63 +507,52 @@ async function renderReview() {
 
     const bar = document.createElement("div");
     bar.className = "chart-bar";
-
     bar.style.height =
-      `${Math.min(day.moods.length * 35, 100)}px`;
-
-    bar.style.opacity = day.moods.length ? "1" : "0.2";
+      `${Math.min(dayMoods.length * 35, 100)}px`;
 
     wrap.appendChild(bar);
 
     const label = document.createElement("small");
-    label.textContent = day.label;
+    label.textContent = date.toLocaleDateString(undefined, {
+      weekday: "short"
+    });
 
     column.append(emoji, wrap, label);
-
     chart.appendChild(column);
-  });
+  }
 
-  const reflection = await getData("reflection", "");
-
-  $("#weeklyReflection").value = reflection || "";
+  $("#reviewText").textContent = weeklyMoods.length
+    ? `You checked in ${weeklyMoods.length} time${weeklyMoods.length === 1 ? "" : "s"} this week. Your most frequent mood was ${topMood}. Take a moment to notice what you need next. 💛`
+    : "Your week is yours to define. Check in a few times and your reflections will show up here.";
 }
 
-async function saveReflection() {
-  const reflection = $("#weeklyReflection").value.trim();
-
-  await HavenStorage.set("reflection", reflection);
-
-  showToast("Your reflection has been saved ♡");
-}
-
-// ======================================================
-// SUPPORT SECTION
-// ======================================================
+// ---------- Support ----------
 
 function setupSupport() {
-  $$(".support-option").forEach((button) => {
+  $$("[data-support]").forEach((button) => {
     button.addEventListener("click", () => {
-      const message = supportMessages[button.dataset.support];
-
-      const response = $("#supportResponse");
-
-      response.replaceChildren();
-
-      const icon = document.createElement("span");
-      icon.textContent = "💌";
-
-      const text = document.createElement("p");
-      text.textContent = message;
-
-      response.append(icon, text);
+      $("#supportMessage").textContent = button.dataset.support;
     });
+  });
+
+  $("#supportSend").addEventListener("click", () => {
+    const text = $("#supportInput").value.trim();
+
+    if (!text) {
+      showToast("Write a little about what's going on first.");
+      $("#supportInput").focus();
+      return;
+    }
+
+    $("#supportMessage").textContent =
+      "Thank you for sharing that with Haven. Take a breath. You don't have to figure everything out at once. Try writing down one small thing you can do next, or consider talking to someone you trust. ♡";
+
+    $("#supportInput").value = "";
   });
 }
 
-// ======================================================
-// PIN PRIVACY
-// Basic convenience lock — not encryption.
-// ======================================================
+// ---------- PIN privacy ----------
+// This is a convenience lock, not encryption.
 
 function hashPin(pin) {
   let hash = 5381;
@@ -614,219 +568,128 @@ function hasPin() {
   return Boolean(localStorage.getItem("haven-pin"));
 }
 
-function isUnlocked() {
-  return sessionStorage.getItem("haven-unlocked") === "yes";
-}
+function showLock(mode) {
+  pinMode = mode;
 
-function openPinModal(mode) {
-  const modal = $("#pinModal");
-
-  const setupFields = $("#pinSetupFields");
-  const unlockFields = $("#pinUnlockFields");
-  const removeButton = $("#removePinButton");
-
-  $("#pinMessage").textContent = "";
-
+  $("#lockscreen").hidden = false;
   $("#pinInput").value = "";
-  $("#pinConfirm").value = "";
-  $("#unlockPin").value = "";
+  $("#lockMsg").textContent = "";
 
   if (mode === "setup") {
-    $("#pinTitle").textContent = "Create your private space";
-
-    $("#pinDescription").textContent =
-      "Choose a 4–6 digit PIN for a little extra privacy.";
-
-    $("#pinActionButton").textContent = "Set PIN";
-
-    setupFields.hidden = false;
-    unlockFields.hidden = true;
-    removeButton.hidden = true;
-
+    $("#lockTitle").textContent = "Create your private space";
+    $("#lockText").textContent = "Choose a 4–6 digit PIN for Haven.";
+    $("#pinBtn").textContent = "Set PIN";
+    $("#pinCancel").hidden = false;
   } else {
-    $("#pinTitle").textContent = "Welcome back";
-
-    $("#pinDescription").textContent =
-      "Enter your PIN to open your Haven space.";
-
-    $("#pinActionButton").textContent = "Unlock";
-
-    setupFields.hidden = true;
-    unlockFields.hidden = false;
-    removeButton.hidden = false;
+    $("#lockTitle").textContent = "Welcome back";
+    $("#lockText").textContent = "Enter your PIN to open Haven.";
+    $("#pinBtn").textContent = "Unlock";
+    $("#pinCancel").hidden = true;
   }
 
-  modal.hidden = false;
-
-  setTimeout(() => {
-    const field =
-      mode === "setup" ? $("#pinInput") : $("#unlockPin");
-
-    field.focus();
-  }, 50);
+  $("#pinInput").focus();
 }
 
-function closePinModal() {
-  $("#pinModal").hidden = true;
-}
-
-function setupPin() {
-  const pin = $("#pinInput").value.trim();
-  const confirm = $("#pinConfirm").value.trim();
-
-  if (!/^\d{4,6}$/.test(pin)) {
-    $("#pinMessage").textContent =
-      "Please enter a PIN containing 4–6 digits.";
-
-    return;
-  }
-
-  if (pin !== confirm) {
-    $("#pinMessage").textContent =
-      "The PINs do not match. Please try again.";
-
-    return;
-  }
-
-  localStorage.setItem("haven-pin", hashPin(pin));
-
-  sessionStorage.setItem("haven-unlocked", "yes");
-
-  closePinModal();
-
-  showToast("Your PIN has been set ♡");
-}
-
-function unlockHaven() {
-  const pin = $("#unlockPin").value.trim();
-
-  const savedHash = localStorage.getItem("haven-pin");
-
-  if (!pin || hashPin(pin) !== savedHash) {
-    $("#pinMessage").textContent =
-      "That PIN isn't correct. Try again.";
-
-    return;
-  }
-
-  sessionStorage.setItem("haven-unlocked", "yes");
-
-  closePinModal();
-
-  showToast("Welcome back ♡");
-}
-
-function removePin() {
-  const pin = $("#unlockPin").value.trim();
-
-  const savedHash = localStorage.getItem("haven-pin");
-
-  if (!pin || hashPin(pin) !== savedHash) {
-    $("#pinMessage").textContent =
-      "Enter your current PIN to remove it.";
-
-    return;
-  }
-
-  localStorage.removeItem("haven-pin");
-
-  sessionStorage.removeItem("haven-unlocked");
-
-  closePinModal();
-
-  showToast("PIN removed.");
+function hideLock() {
+  $("#lockscreen").hidden = true;
 }
 
 function setupPrivacy() {
-  $("#lockButton").addEventListener("click", () => {
+  $("#lockToggle").addEventListener("click", () => {
     if (hasPin()) {
-      openPinModal("unlock");
+      showLock("unlock");
     } else {
-      openPinModal("setup");
+      showLock("setup");
     }
   });
 
-  $("#closePinModal").addEventListener("click", () => {
-    if (hasPin() && !isUnlocked()) return;
-
-    closePinModal();
+  $("#removePin").addEventListener("click", () => {
+    showLock("remove");
+    $("#lockTitle").textContent = "Remove your PIN";
+    $("#lockText").textContent = "Enter your current PIN to remove it.";
+    $("#pinBtn").textContent = "Remove PIN";
   });
 
-  $("#pinActionButton").addEventListener("click", () => {
-    if ($("#pinUnlockFields").hidden) {
-      setupPin();
-    } else {
-      unlockHaven();
+  $("#pinBtn").addEventListener("click", () => {
+    const pin = $("#pinInput").value.trim();
+
+    if (pinMode === "setup") {
+      if (!/^\d{4,6}$/.test(pin)) {
+        $("#lockMsg").textContent =
+          "Please enter 4–6 digits.";
+        return;
+      }
+
+      localStorage.setItem("haven-pin", hashPin(pin));
+      sessionStorage.setItem("haven-unlocked", "yes");
+      hideLock();
+      updatePinButtons();
+      showToast("Your PIN has been set ♡");
+      return;
     }
-  });
 
-  $("#removePinButton").addEventListener("click", removePin);
+    const saved = localStorage.getItem("haven-pin");
 
-  $("#pinModal").addEventListener("click", (event) => {
-    if (event.target === $("#pinModal")) {
-      if (hasPin() && !isUnlocked()) return;
-
-      closePinModal();
+    if (!pin || hashPin(pin) !== saved) {
+      $("#lockMsg").textContent = "That PIN isn't correct. Try again.";
+      return;
     }
+
+    if (pinMode === "remove") {
+      localStorage.removeItem("haven-pin");
+      sessionStorage.removeItem("haven-unlocked");
+      updatePinButtons();
+      hideLock();
+      showToast("PIN removed.");
+      return;
+    }
+
+    sessionStorage.setItem("haven-unlocked", "yes");
+    hideLock();
+    showToast("Welcome back ♡");
   });
 
-  if (hasPin() && !isUnlocked()) {
-    openPinModal("unlock");
+  $("#pinCancel").addEventListener("click", hideLock);
+
+  if (hasPin() && sessionStorage.getItem("haven-unlocked") !== "yes") {
+    showLock("unlock");
   }
+
+  updatePinButtons();
 }
 
-// ======================================================
-// BUTTON EVENTS
-// ======================================================
+function updatePinButtons() {
+  const enabled = hasPin();
+  $("#lockToggle").textContent = enabled ? "🔒 Unlock" : "🔒 Set PIN";
+  $("#removePin").hidden = !enabled;
+}
+
+// ---------- Buttons ----------
 
 function setupButtons() {
-  $("#saveMoodButton").addEventListener("click", saveMood);
-
-  $("#newAffirmationButton").addEventListener(
-    "click",
-    newAffirmation
-  );
-
-  $("#saveEntryButton").addEventListener(
-    "click",
-    saveEntry
-  );
-
-  $("#newPromptButton").addEventListener(
-    "click",
-    newJournalPrompt
-  );
-
-  $("#addTileButton").addEventListener("click", () => {
-    addTile(
-      $("#tileText").value,
-      $("#tileEmoji").value
-    );
-  });
-
-  $("#saveReflectionButton").addEventListener(
-    "click",
-    saveReflection
-  );
+  $("#saveEntry").addEventListener("click", saveEntry);
 }
 
-// ======================================================
-// INITIALIZE HAVEN
-// ======================================================
+// ---------- Start Haven ----------
 
 async function startHaven() {
   try {
     await HavenStorage.init();
 
+    $("#today").textContent = new Date().toLocaleDateString(
+      undefined,
+      { weekday: "short", day: "numeric", month: "short" }
+    );
+
     setupNavigation();
     setupMood();
+    setupBoard();
     setupSupport();
-    setupQuickTiles();
     setupPrivacy();
+    setupJournalPrompts();
     setupButtons();
 
     newAffirmation();
-    newJournalPrompt();
 
     await renderEntries();
     await renderBoard();
@@ -838,8 +701,8 @@ async function startHaven() {
     document.body.innerHTML = `
       <main style="max-width:600px;margin:80px auto;padding:25px;text-align:center;font-family:sans-serif;color:#503b4a">
         <h1>Haven couldn't open its storage.</h1>
-        <p>Please try opening the app in a supported browser and make sure site storage is enabled.</p>
-        <p>Your browser's private browsing mode may prevent some storage features from working.</p>
+        <p>Please use a supported browser and make sure site storage is enabled.</p>
+        <p>Check the browser console for more details.</p>
       </main>
     `;
   }
