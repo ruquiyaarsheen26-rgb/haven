@@ -1,63 +1,32 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Copyright © 2026 Ruquiya Arsheen. All rights reserved. -->
-
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Haven — a little space for you</title>
+  <meta name="theme-color" content="#fbf5ee">
+  <meta name="description" content="Haven — a gentle space for journaling, mood check-ins and self-reflection.">
 
-  <meta name="description" content="Haven — a little space for you. A private space for journaling, moods and gentle reflections.">
-  <meta name="theme-color" content="#916b7b">
-
-  <!-- PWA SETTINGS -->
-  <link rel="manifest" href="./manifest.json">
-
-  <!-- CLOUD APP ICON -->
-  <link rel="icon" type="image/svg+xml" href="./icons/haven-192.svg">
-  <link rel="apple-touch-icon" href="./icons/haven-192.svg">
-
-  <!-- APPLE MOBILE SETTINGS -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Haven">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <!-- STYLESHEET -->
+  <title>Haven — A Little Space for You</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/haven-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/haven-192.svg">
+
   <link rel="stylesheet" href="./style.css">
 
-  <!-- APP SCRIPTS -->
   <script src="./storage.js" defer></script>
   <script src="./script.js" defer></script>
 </head>
 
 <body>
 
-  <!-- PIN LOCK SCREEN -->
-  <div class="lockscreen" id="lockscreen" hidden>
-    <div class="lock-card">
-      <div class="lock-icon">🔒</div>
-      <h2 id="lockTitle">Welcome back</h2>
-      <p id="lockText">Enter your PIN to open Haven.</p>
-
-      <input
-        class="text-input"
-        id="pinInput"
-        type="password"
-        inputmode="numeric"
-        maxlength="6"
-        autocomplete="off"
-        placeholder="••••"
-      >
-
-      <button class="btn" id="pinBtn">Unlock</button>
-      <button class="btn soft small" id="pinCancel" hidden>Cancel</button>
-
-      <div class="lock-msg" id="lockMsg" aria-live="polite"></div>
-    </div>
-  </div>
-
+  <!-- HAVEN APP -->
   <div class="app">
 
     <!-- HEADER -->
@@ -66,55 +35,81 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">☁</div>
 
-        <div>
+        <div class="brand-copy">
           <h1>haven</h1>
-          <small>a little space for you</small>
-          <div class="creator-mark">by Ruquiya Arsheen ♡</div>
+          <p>a little space for you</p>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button class="btn soft small" id="lockToggle">🔒 Set PIN</button>
-        <button class="btn soft small" id="removePin" hidden>Remove PIN</button>
+      <div class="header-right">
+        <span class="creator-mark">by Ruquiya Arsheen ♡</span>
 
-        <span class="privacy-chip">🔒 Just for you</span>
-        <span class="date-chip" id="today"></span>
+        <div class="header-actions">
+          <button class="header-button" id="lockToggle" type="button">
+            🔒 Set PIN
+          </button>
+
+          <button class="header-button remove-pin" id="removePin" type="button" hidden>
+            Remove PIN
+          </button>
+        </div>
+
+        <div class="privacy-chip">
+          <span class="privacy-dot"></span>
+          Your private space
+        </div>
+
+        <span class="today-label" id="today"></span>
       </div>
 
     </header>
 
+    <!-- MAIN LAYOUT -->
     <div class="layout">
 
-      <!-- SIDEBAR NAVIGATION -->
-      <nav class="sidebar" aria-label="Main navigation">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
 
-        <button class="nav-btn active" data-view="home">
-          <span>⌂</span>Home
-        </button>
+        <div class="sidebar-heading">YOUR SPACE</div>
 
-        <button class="nav-btn" data-view="journal">
-          <span>📓</span>My journal
-        </button>
+        <nav class="navigation" aria-label="Main navigation">
 
-        <button class="nav-btn" data-view="moodboard">
-          <span>✦</span>Mood board
-        </button>
+          <button class="nav-btn active" type="button" data-view="home">
+            <span class="nav-icon">⌂</span>
+            <span>Home</span>
+          </button>
 
-        <button class="nav-btn" data-view="review">
-          <span>🌷</span>Weekly check-in
-        </button>
+          <button class="nav-btn" type="button" data-view="journal">
+            <span class="nav-icon">✎</span>
+            <span>My Journal</span>
+          </button>
 
-        <button class="nav-btn" data-view="support">
-          <span>💛</span>Support
-        </button>
+          <button class="nav-btn" type="button" data-view="moodboard">
+            <span class="nav-icon">♡</span>
+            <span>Mood Board</span>
+          </button>
+
+          <button class="nav-btn" type="button" data-view="review">
+            <span class="nav-icon">☼</span>
+            <span>Weekly Check-in</span>
+          </button>
+
+          <button class="nav-btn" type="button" data-view="support">
+            <span class="nav-icon">☁</span>
+            <span>Support</span>
+          </button>
+
+        </nav>
 
         <div class="side-note">
-          <b>Little reminder</b>
-          You don't have to have it all figured out today.
-          One feeling at a time.
+          <span class="side-note-icon">🌷</span>
+          <p>
+            A gentle reminder:
+            <strong>You deserve the same kindness you give others.</strong>
+          </p>
         </div>
 
-      </nav>
+      </aside>
 
       <!-- MAIN CONTENT -->
       <main class="main">
@@ -122,115 +117,118 @@
         <!-- HOME -->
         <section class="view active" id="home">
 
-          <div class="welcome">
-            <div>
-              <h2>Hey, lovely human ✨</h2>
+          <div class="welcome-card">
+            <div class="welcome-content">
+              <span class="eyebrow">A MOMENT FOR YOURSELF</span>
+              <h2>Welcome to your little haven.</h2>
               <p>
-                This is your space to feel it, name it,
-                and let it out. No perfect words needed.
+                Take a breath. Slow down. This space is yours,
+                exactly as you are today.
               </p>
+              <button class="welcome-button" type="button" data-goto="journal">
+                Write a little ♡
+              </button>
             </div>
-
-            <div class="spark" aria-hidden="true">🌼</div>
+            <div class="welcome-decoration" aria-hidden="true">☁</div>
           </div>
 
-          <div class="section-title">
+          <div class="section-heading">
             <div>
-              <h2>How are you feeling right now?</h2>
-              <p>Check in with yourself—every feeling belongs here.</p>
+              <span class="eyebrow">CHECK IN WITH YOURSELF</span>
+              <h2>How are you feeling today?</h2>
+              <p>There is no right or wrong answer.</p>
             </div>
           </div>
 
-          <div class="grid-two">
+          <div class="card mood-card">
 
-            <div class="card">
-              <h3>Today's mood</h3>
-              <p class="muted">
-                Pick the one that feels closest.
-                You can always change your mind.
+            <div class="mood-picker" id="moodPicker">
+
+              <button class="mood-choice" type="button" data-mood="Happy" data-emoji="😊">
+                <span class="mood-emoji">😊</span>
+                <span>Happy</span>
+              </button>
+
+              <button class="mood-choice" type="button" data-mood="Okay" data-emoji="🙂">
+                <span class="mood-emoji">🙂</span>
+                <span>Okay</span>
+              </button>
+
+              <button class="mood-choice" type="button" data-mood="Anxious" data-emoji="😟">
+                <span class="mood-emoji">😟</span>
+                <span>Anxious</span>
+              </button>
+
+              <button class="mood-choice" type="button" data-mood="Sad" data-emoji="😔">
+                <span class="mood-emoji">😔</span>
+                <span>Sad</span>
+              </button>
+
+              <button class="mood-choice" type="button" data-mood="Angry" data-emoji="😤">
+                <span class="mood-emoji">😤</span>
+                <span>Angry</span>
+              </button>
+
+            </div>
+
+            <div class="mood-bottom">
+              <p id="moodResult" class="mood-result" aria-live="polite">
+                Choose the feeling that describes your day.
               </p>
-
-              <div class="mood-row" id="moodPicker" role="group" aria-label="Choose your mood">
-
-                <button class="mood-choice" data-mood="Happy" data-emoji="😊">
-                  <span class="emoji">😊</span>
-                  <small>Happy</small>
-                </button>
-
-                <button class="mood-choice" data-mood="Okay" data-emoji="🙂">
-                  <span class="emoji">🙂</span>
-                  <small>Okay</small>
-                </button>
-
-                <button class="mood-choice" data-mood="Anxious" data-emoji="😟">
-                  <span class="emoji">😟</span>
-                  <small>Anxious</small>
-                </button>
-
-                <button class="mood-choice" data-mood="Sad" data-emoji="😔">
-                  <span class="emoji">😔</span>
-                  <small>Sad</small>
-                </button>
-
-                <button class="mood-choice" data-mood="Angry" data-emoji="😤">
-                  <span class="emoji">😤</span>
-                  <small>Angry</small>
-                </button>
-
-              </div>
-
-              <button class="btn small" id="saveMood">Save check-in</button>
-              <div class="checkin-result" id="moodResult" aria-live="polite"></div>
-            </div>
-
-            <div class="card affirmation">
-              <div class="sun">☀️</div>
-
-              <div>
-                <blockquote id="affirmation">
-                  “You are allowed to grow at your own pace.”
-                </blockquote>
-                <small>A little note for today</small>
-              </div>
+              <button class="btn" id="saveMood" type="button">
+                Save check-in
+              </button>
             </div>
 
           </div>
 
-          <div class="section-title">
+          <div class="affirmation-card">
+            <div class="affirmation-icon">✿</div>
+            <div class="affirmation-content">
+              <span class="eyebrow">A LITTLE REMINDER</span>
+              <p id="affirmation"></p>
+            </div>
+            <button class="refresh-button" type="button" onclick="newAffirmation()" aria-label="Show another affirmation">
+              ↻
+            </button>
+          </div>
+
+          <div class="section-heading quick-heading">
             <div>
-              <h2>Your haven, your way</h2>
-              <p>Small steps count. Pick whatever feels right.</p>
+              <span class="eyebrow">MAKE YOURSELF AT HOME</span>
+              <h2>Your little spaces</h2>
             </div>
           </div>
 
-          <div class="feature-row">
+          <div class="feature-grid">
 
-            <div class="feature">
-              <div>
-                <div class="feat-icon">📓</div>
-                <h3>Let it out</h3>
-                <p>A private page for the loud thoughts and the little wins.</p>
-              </div>
-              <button data-goto="journal">Open my journal →</button>
-            </div>
+            <button class="feature-card feature-journal" type="button" data-goto="journal">
+              <span class="feature-icon">📖</span>
+              <strong>My Journal</strong>
+              <span>Let your thoughts find a home.</span>
+              <span class="feature-arrow">↗</span>
+            </button>
 
-            <div class="feature">
-              <div>
-                <div class="feat-icon">🧸</div>
-                <h3>Make a mood board</h3>
-                <p>Collect words and vibes that feel like you.</p>
-              </div>
-              <button data-goto="moodboard">Add to my board →</button>
-            </div>
+            <button class="feature-card feature-board" type="button" data-goto="moodboard">
+              <span class="feature-icon">🌷</span>
+              <strong>Mood Board</strong>
+              <span>Collect little things that inspire you.</span>
+              <span class="feature-arrow">↗</span>
+            </button>
 
-            <div class="feature">
-              <div>
-                <div class="feat-icon">🌷</div>
-                <h3>Look back gently</h3>
-                <p>Notice how this week felt, without judging yourself.</p>
-              </div>
-              <button data-goto="review">See my week →</button>
-            </div>
+            <button class="feature-card feature-review" type="button" data-goto="review">
+              <span class="feature-icon">🌱</span>
+              <strong>Weekly Check-in</strong>
+              <span>Notice the little ways you've grown.</span>
+              <span class="feature-arrow">↗</span>
+            </button>
+
+            <button class="feature-card feature-support" type="button" data-goto="support">
+              <span class="feature-icon">☁️</span>
+              <strong>Support</strong>
+              <span>A gentle space when things feel heavy.</span>
+              <span class="feature-arrow">↗</span>
+            </button>
 
           </div>
 
@@ -240,101 +238,96 @@
         <section class="view" id="journal">
 
           <div class="page-heading">
-            <h2>Your journal 📓</h2>
-            <p>Write it messy. Write it honest. This page is yours.</p>
+            <span class="eyebrow">YOUR THOUGHTS, YOUR SPACE</span>
+            <h2>My Journal</h2>
+            <p>
+              You don't need perfect words. Just let your thoughts flow.
+            </p>
           </div>
 
-          <div class="journal-layout">
+          <div class="card journal-editor">
 
-            <div class="card">
+            <label for="entryTitle">Give this page a title</label>
+            <input
+              class="text-input"
+              id="entryTitle"
+              type="text"
+              maxlength="100"
+              placeholder="A little thought..."
+            >
 
-              <label class="label" for="entryTitle">
-                Give this moment a name (optional)
-              </label>
+            <label for="entryText">What's on your mind?</label>
+            <textarea
+              class="text-input journal-textarea"
+              id="entryText"
+              rows="7"
+              placeholder="Start wherever you are..."
+            ></textarea>
 
-              <input
-                class="text-input"
-                id="entryTitle"
-                maxlength="70"
-                placeholder="A lot on my mind…"
-              >
+            <div class="journal-mood-section">
+              <span class="field-label">How are you feeling?</span>
 
-              <label class="label" for="entryText">
-                What's on your mind?
-              </label>
+              <div class="mood-picker compact-mood-picker" id="entryMoodPicker">
 
-              <textarea
-                id="entryText"
-                maxlength="5000"
-                placeholder="Start anywhere. What happened? What do you wish someone understood? You can also just write one word."
-              ></textarea>
-
-              <label class="label">How does it feel?</label>
-
-              <div class="mood-row" id="entryMoodPicker" role="group" aria-label="Choose a feeling">
-
-                <button class="mood-choice" data-mood="Happy" data-emoji="😊">
-                  <span class="emoji">😊</span>
-                  <small>Happy</small>
+                <button class="mood-choice" type="button" data-mood="Happy">
+                  <span class="mood-emoji">😊</span>
+                  <span>Happy</span>
                 </button>
 
-                <button class="mood-choice" data-mood="Okay" data-emoji="🙂">
-                  <span class="emoji">🙂</span>
-                  <small>Okay</small>
+                <button class="mood-choice" type="button" data-mood="Okay">
+                  <span class="mood-emoji">🙂</span>
+                  <span>Okay</span>
                 </button>
 
-                <button class="mood-choice" data-mood="Anxious" data-emoji="😟">
-                  <span class="emoji">😟</span>
-                  <small>Anxious</small>
+                <button class="mood-choice" type="button" data-mood="Anxious">
+                  <span class="mood-emoji">😟</span>
+                  <span>Anxious</span>
                 </button>
 
-                <button class="mood-choice" data-mood="Sad" data-emoji="😔">
-                  <span class="emoji">😔</span>
-                  <small>Sad</small>
+                <button class="mood-choice" type="button" data-mood="Sad">
+                  <span class="mood-emoji">😔</span>
+                  <span>Sad</span>
                 </button>
 
-                <button class="mood-choice" data-mood="Angry" data-emoji="😤">
-                  <span class="emoji">😤</span>
-                  <small>Angry</small>
+                <button class="mood-choice" type="button" data-mood="Angry">
+                  <span class="mood-emoji">😤</span>
+                  <span>Angry</span>
                 </button>
 
               </div>
-
-              <button class="btn" id="saveEntry">Save this page ✨</button>
-
-              <span class="muted" id="journalStatus" aria-live="polite"></span>
-
-              <p class="safety">
-                🔒 Your entries stay in this browser on this device.
-                Haven doesn't send them anywhere. If this isn't a
-                private device, consider not saving sensitive details.
-              </p>
-
             </div>
 
-            <aside class="card">
-              <h3>Need a first line?</h3>
-              <p class="muted">Tap a prompt to get started.</p>
+            <div class="journal-actions">
+              <span id="journalStatus" class="journal-status" aria-live="polite"></span>
+              <button class="btn" id="saveEntry" type="button">
+                Save journal page ♡
+              </button>
+            </div>
 
-              <div class="prompt-list">
-                <button class="prompt">Right now, I wish someone knew…</button>
-                <button class="prompt">A moment I keep replaying is…</button>
-                <button class="prompt">One thing that felt good today was…</button>
-                <button class="prompt">If my feelings had a color, they would be…</button>
-                <button class="prompt">What I need most right now is…</button>
+          </div>
+
+          <div class="prompts-section">
+            <h3>Need a little inspiration?</h3>
+            <p>Choose a prompt to help you begin.</p>
+
+            <div class="prompt-list">
+              <button class="prompt" type="button">Today, I am grateful for...</button>
+              <button class="prompt" type="button">Something I wish I could say is...</button>
+              <button class="prompt" type="button">One thing I learned about myself...</button>
+              <button class="prompt" type="button">Right now, I need...</button>
+            </div>
+          </div>
+
+          <div class="saved-entries-section">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">YOUR LITTLE COLLECTION</span>
+                <h2>Saved pages</h2>
               </div>
-            </aside>
-
-          </div>
-
-          <div class="section-title">
-            <div>
-              <h2>Past pages</h2>
-              <p>Your recent entries, just for you.</p>
             </div>
-          </div>
 
-          <div class="saved-list" id="entriesList"></div>
+            <div id="entriesList" class="entries-list"></div>
+          </div>
 
         </section>
 
@@ -342,48 +335,52 @@
         <section class="view" id="moodboard">
 
           <div class="page-heading">
-            <h2>Your little mood board ✦</h2>
+            <span class="eyebrow">A COLLECTION OF LITTLE THINGS</span>
+            <h2>Your Mood Board</h2>
             <p>
-              Make a collage of things that feel like you—or
-              like the you you're becoming.
+              Save reminders, intentions and words that make you feel good.
             </p>
           </div>
 
           <div class="card board-form">
-            <h3>Add a little something</h3>
 
-            <p class="muted">
-              A word, a wish, a song title, a tiny goal—
-              whatever you want to remember.
-            </p>
+            <label for="boardInput">Add something to your board</label>
 
             <div class="board-input-row">
               <input
                 class="text-input"
                 id="boardInput"
-                maxlength="120"
-                placeholder="e.g. take up space, ocean days, be brave…"
+                type="text"
+                maxlength="180"
+                placeholder="A thought, a reminder, an intention..."
               >
 
-              <button class="btn yellow" id="addTile">Add ✨</button>
-            </div>
-
-            <div class="board-tools">
-              <button class="btn soft small" data-quick="I can do hard things, one step at a time.">
-                ＋ A pep talk
-              </button>
-
-              <button class="btn soft small" data-quick="Things that make me feel like me: …">
-                ＋ A little joy
-              </button>
-
-              <button class="btn soft small" data-quick="This week, I want to try…">
-                ＋ A tiny goal
+              <button class="btn" id="addTile" type="button">
+                Add +
               </button>
             </div>
+
+            <div class="quick-reminders">
+              <span class="field-label">Little reminders</span>
+
+              <div class="quick-list">
+                <button type="button" data-quick="I am doing better than I think.">
+                  I am doing better than I think.
+                </button>
+
+                <button type="button" data-quick="I deserve good things.">
+                  I deserve good things.
+                </button>
+
+                <button type="button" data-quick="One step at a time.">
+                  One step at a time.
+                </button>
+              </div>
+            </div>
+
           </div>
 
-          <div class="board" id="board"></div>
+          <div class="board-grid" id="board"></div>
 
         </section>
 
@@ -391,60 +388,65 @@
         <section class="view" id="review">
 
           <div class="page-heading">
-            <h2>Your gentle weekly check-in 🌷</h2>
-            <p>No grades, no pressure. Just a chance to notice what you've been carrying.</p>
-          </div>
-
-          <div class="week-stats">
-            <div class="stat">
-              <strong id="weekEntries">0</strong>
-              <span>journal pages this week</span>
-            </div>
-
-            <div class="stat">
-              <strong id="weekCheckins">0</strong>
-              <span>mood check-ins</span>
-            </div>
-
-            <div class="stat">
-              <strong id="topMood">—</strong>
-              <span>mood you checked in with most</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Your mood, at a glance</h3>
-            <p class="muted">This is just a reflection—not a score or diagnosis.</p>
-            <div class="chart" id="weekChart"></div>
-          </div>
-
-          <div class="review-box">
-            <h3>Pause & notice 💛</h3>
-            <p id="reviewText">
-              Your week is yours to define. Check in a few times
-              and your reflections will show up here.
+            <span class="eyebrow">PAUSE AND REFLECT</span>
+            <h2>Your Weekly Check-in</h2>
+            <p>
+              Every little step counts. Take a look at your week.
             </p>
           </div>
 
-          <div class="card review-questions">
-            <h3>A few questions for you</h3>
+          <div class="stats-grid">
 
-            <div class="prompt-list">
-              <div class="prompt">What felt a little easier this week?</div>
-              <div class="prompt">Was there a problem that got smaller—or one that still needs care?</div>
-              <div class="prompt">What helped, even a tiny bit? Who could support you next?</div>
+            <div class="stat-card">
+              <span class="stat-icon">📖</span>
+              <span class="stat-number" id="weekEntries">0</span>
+              <span class="stat-label">Journal pages</span>
             </div>
 
-            <button class="btn soft small" data-goto="journal">
-              Write a reflection →
-            </button>
+            <div class="stat-card">
+              <span class="stat-icon">♡</span>
+              <span class="stat-number" id="weekCheckins">0</span>
+              <span class="stat-label">Mood check-ins</span>
+            </div>
+
+            <div class="stat-card">
+              <span class="stat-icon">🌷</span>
+              <span class="stat-number stat-mood" id="topMood">—</span>
+              <span class="stat-label">Most frequent mood</span>
+            </div>
+
           </div>
 
-          <p class="safety">
-            A week can have ups and downs, and that doesn't mean
-            you're going backward. If something feels too big to
-            hold alone, talking with a trusted adult can help.
-          </p>
+          <div class="card chart-card">
+            <span class="eyebrow">THE LAST SEVEN DAYS</span>
+            <h3>Your mood at a glance</h3>
+            <div class="week-chart" id="weekChart"></div>
+          </div>
+
+          <div class="reflection-card">
+            <span class="reflection-icon">🌱</span>
+            <div>
+              <span class="eyebrow">A MOMENT TO NOTICE</span>
+              <p id="reviewText">
+                Your week is yours to define. Check in a few times and your reflections will show up here.
+              </p>
+            </div>
+          </div>
+
+          <div class="prompts-section">
+            <h3>A little reflection</h3>
+            <p>There is always something worth noticing.</p>
+
+            <div class="prompt-list">
+              <button class="prompt" type="button">Something that made me smile this week...</button>
+              <button class="prompt" type="button">Something I handled better than before...</button>
+              <button class="prompt" type="button">Next week, I want to give myself...</button>
+            </div>
+
+            <button class="btn soft" type="button" data-goto="journal">
+              Write about your week ♡
+            </button>
+          </div>
 
         </section>
 
@@ -452,76 +454,79 @@
         <section class="view" id="support">
 
           <div class="page-heading">
-            <h2>A little support, right here 💛</h2>
-            <p>You deserve care. Let's take this one small moment at a time.</p>
+            <span class="eyebrow">A SOFTER PLACE TO LAND</span>
+            <h2>You're not alone.</h2>
+            <p>
+              Take a breath. You don't have to figure everything out right now.
+            </p>
           </div>
 
-          <div class="card support-card">
-
-            <h3>Want to tell me what's going on?</h3>
-
-            <p class="muted">
-              Choose a starting point. You don't have to explain everything.
+          <div class="support-welcome">
+            <span class="support-cloud">☁</span>
+            <h3>Let's take this one moment at a time.</h3>
+            <p>
+              Choose what feels closest to what you're experiencing.
             </p>
+          </div>
 
-            <div class="support-prompts">
+          <div class="support-options">
 
-              <button data-support="That sounds like a lot to carry. You don't have to solve it all at once. What's one small thing that might help you feel a little safer or calmer right now?">
-                Everything feels like too much
-              </button>
-
-              <button data-support="I'm glad you shared that. Your feelings make sense, even if they're complicated. What do you wish someone would understand about this?">
-                I feel misunderstood
-              </button>
-
-              <button data-support="That can really sting. Your worth isn't decided by one person's words or actions. Is there someone kind you can spend time with today?">
-                Something hurt my feelings
-              </button>
-
-              <button data-support="Not knowing is okay. Try a slow breath, then notice: what is happening in your body, and what might it be asking for?">
-                I can't name my feeling
-              </button>
-
-              <button data-support="That is worth celebrating! Let yourself enjoy it. What part are you most proud of?">
-                I have good news!
-              </button>
-
-            </div>
-
-            <div class="support-message" id="supportMessage" aria-live="polite">
-              <p>
-                I'm here to help you pause and sort through a moment.
-                Pick a prompt above, or write freely in your journal.
-              </p>
-            </div>
-
-            <label class="label" for="supportInput">
-              Or share a little (optional)
-            </label>
-
-            <textarea
-              id="supportInput"
-              class="support-input"
-              maxlength="1000"
-              placeholder="What's going on? You can keep it short."
-            ></textarea>
-
-            <button class="btn support-send" id="supportSend">
-              Help me think it through
+            <button class="support-option" type="button" data-support="It's okay to feel overwhelmed. You don't have to solve everything today. Take one small step, then another. ♡">
+              <span>🌧️</span>
+              <strong>I'm overwhelmed</strong>
+              <small>Everything feels like too much.</small>
             </button>
 
-            <div class="safety">
-              <b>A gentle, important note:</b>
-              Haven is a supportive journaling tool, not a therapist
-              or emergency service. It doesn't send messages to a person,
-              and your writing stays on this device. If you feel unsafe,
-              might hurt yourself, or someone is hurting you, please tell
-              a trusted adult now (like a parent/guardian, school counselor,
-              or teacher). If there's immediate danger, contact your local
-              emergency number. You deserve real-life support.
-            </div>
+            <button class="support-option" type="button" data-support="You are worthy of love, respect and kindness. Your worth is not measured by your productivity or by someone else's opinion. ♡">
+              <span>💗</span>
+              <strong>I need reassurance</strong>
+              <small>I could use a kind reminder.</small>
+            </button>
+
+            <button class="support-option" type="button" data-support="You are allowed to rest. Take a slow breath, relax your shoulders and give yourself permission to pause. 🌱">
+              <span>🌱</span>
+              <strong>I need a moment</strong>
+              <small>I want to slow down.</small>
+            </button>
+
+            <button class="support-option" type="button" data-support="You don't have to carry everything alone. Consider reaching out to someone you trust and letting them know how you're feeling. ♡">
+              <span>🫶</span>
+              <strong>I feel alone</strong>
+              <small>I wish someone understood.</small>
+            </button>
 
           </div>
+
+          <div class="card support-message-card">
+            <span class="eyebrow">A LITTLE NOTE FOR YOU</span>
+            <p id="supportMessage" aria-live="polite">
+              Whatever you're feeling, you deserve patience and care. Start wherever you are. ♡
+            </p>
+          </div>
+
+          <div class="card support-input-card">
+            <label for="supportInput">Would you like to put your feelings into words?</label>
+            <textarea
+              class="text-input"
+              id="supportInput"
+              rows="4"
+              placeholder="Write whatever is on your mind..."
+            ></textarea>
+
+            <button class="btn" id="supportSend" type="button">
+              Share with Haven ♡
+            </button>
+
+            <p class="support-note">
+              Your words stay in this browser on this device.
+            </p>
+          </div>
+
+          <p class="support-disclaimer">
+            Haven is a personal reflection tool, not a substitute for professional mental health care.
+            If you are in immediate danger or may hurt yourself, contact local emergency services
+            or someone you trust right away.
+          </p>
 
         </section>
 
@@ -530,25 +535,60 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-      Made for your real feelings—big, small, and everything in between. 💛
-      <br>
-      <span class="creator-credit">
-        Designed & Developed by Ruquiya Arsheen © 2026
-      </span>
+      <p>Made for the days you need a little softness. ☁</p>
+      <p>Designed &amp; Developed by Ruquiya Arsheen © 2026</p>
     </footer>
 
   </div>
 
-  <!-- TOAST NOTIFICATIONS -->
-  <div class="toast" id="toast" role="status"></div>
+  <!-- PIN LOCK SCREEN -->
+  <div class="lockscreen" id="lockscreen" hidden>
+    <div class="lock-card">
 
-  <!-- SERVICE WORKER REGISTRATION -->
+      <div class="lock-icon">🔒</div>
+
+      <span class="eyebrow">YOUR PRIVATE SPACE</span>
+      <h2 id="lockTitle">Welcome back</h2>
+
+      <p id="lockText">Enter your PIN to open Haven.</p>
+
+      <input
+        class="text-input pin-input"
+        id="pinInput"
+        type="password"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="6"
+        autocomplete="off"
+        placeholder="••••"
+        aria-label="PIN"
+      >
+
+      <button class="btn lock-submit" id="pinBtn" type="button">
+        Unlock
+      </button>
+
+      <button class="btn soft small" id="pinCancel" type="button" hidden>
+        Cancel
+      </button>
+
+      <div class="lock-msg" id="lockMsg" aria-live="polite"></div>
+
+      <p class="lock-credit">A little space, made with care ♡</p>
+
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- SERVICE WORKER -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => {
-            console.error("Service Worker registration failed:", error);
+          .catch((error) => {
+            console.error("Haven service worker registration failed:", error);
           });
       });
     }
