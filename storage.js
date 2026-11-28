@@ -4,7 +4,7 @@
    Copyright © 2026 Ruquiya Arsheen
    ====================================================== */
 
-const HavenStorage = (() => {
+window.HavenStorage = (() => {
   const DB_NAME = "HavenDatabase";
   const DB_VERSION = 1;
   const STORE_NAME = "appData";
@@ -37,19 +37,28 @@ const HavenStorage = (() => {
         resolve(db);
       };
 
-      request.onerror = () => reject(request.error);
+      request.onerror = () => reject(
+        request.error || new Error("Could not open Haven storage.")
+      );
+
+      request.onblocked = () => {
+        console.warn("Haven storage upgrade is blocked by another tab.");
+      };
     });
   }
 
   function get(key) {
     return new Promise((resolve, reject) => {
+      if (!db) {
+        reject(new Error("Haven database is not initialized."));
+        return;
+      }
+
       const transaction = db.transaction(STORE_NAME, "readonly");
       const request = transaction.objectStore(STORE_NAME).get(key);
 
       request.onsuccess = () => {
-        resolve(
-          request.result ? request.result.value : undefined
-        );
+        resolve(request.result ? request.result.value : undefined);
       };
 
       request.onerror = () => reject(request.error);
@@ -58,6 +67,11 @@ const HavenStorage = (() => {
 
   function set(key, value) {
     return new Promise((resolve, reject) => {
+      if (!db) {
+        reject(new Error("Haven database is not initialized."));
+        return;
+      }
+
       const transaction = db.transaction(STORE_NAME, "readwrite");
 
       transaction.objectStore(STORE_NAME).put({
@@ -73,12 +87,18 @@ const HavenStorage = (() => {
 
   function remove(key) {
     return new Promise((resolve, reject) => {
+      if (!db) {
+        reject(new Error("Haven database is not initialized."));
+        return;
+      }
+
       const transaction = db.transaction(STORE_NAME, "readwrite");
 
       transaction.objectStore(STORE_NAME).delete(key);
 
       transaction.oncomplete = () => resolve(true);
       transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
     });
   }
 
@@ -89,6 +109,7 @@ const HavenStorage = (() => {
       if (existing !== undefined) continue;
 
       const oldValue = localStorage.getItem("haven-" + key);
+
       if (oldValue === null) continue;
 
       try {
@@ -143,6 +164,8 @@ const HavenStorage = (() => {
         }
       ]);
     }
+
+    return true;
   }
 
   return { init, get, set, remove };
